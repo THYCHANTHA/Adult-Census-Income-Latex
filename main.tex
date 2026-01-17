@@ -1,0 +1,804 @@
+\documentclass[12pt,a4paper]{article}
+
+% ================= PACKAGES =================
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{url}
+\usepackage{listings}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+% ================= CODE STYLE =================
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+% ================= DOCUMENT =================
+\begin{document}
+
+% Hide page numbers before Introduction
+\pagenumbering{gobble}
+
+% =========================================================
+% TITLE PAGE
+% =========================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\noindent
+\begin{tabular}{@{} m{0.2\textwidth} m{0.55\textwidth} m{0.2\textwidth} @{}}
+    \includegraphics[width=\linewidth]{ITC.jpg} & 
+    \centering 
+    {\Large \textbf{Institute of Technology of Cambodia}} \\[0.5cm]
+    {\Large \textbf{Department of Applied Mathematics and Statistics}} & 
+    \raggedleft
+    \includegraphics[width=\linewidth]{AMS.png}
+\end{tabular}
+
+\vspace{2cm}
+
+{\Huge \textbf{Exploratory Data Analysis \vspace{0.5cm} \\ on Adult Census Income}}\par
+
+\vspace{0.5cm}
+{\Large \textbf{GROUP: I5-AMS-C \\ Group : 04}}\par
+
+\vspace{1.5cm}
+
+{\Large Subject: Exploratory Data Analysis \& Unsupervised Learning}
+
+\vspace{1cm}
+
+{\large
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ l c }
+\textbf{Name of Students} & \textbf{ID} \\
+\hline
+THY CHANTHA & e20210220 \\
+SUN SOKUNTHEARY & e20211737 \\
+SEK SOMUNINEATH & e20210929 \\
+\end{tabular}
+}
+
+\vspace{2cm}
+
+\begin{flushleft}
+\begin{tabular}{@{}l l@{}}
+Lecturers: & \textbf{Dr. HAS Sothea (Course)} \\
+           & \textbf{Ms. UANN Sreyvi (TP)}
+\end{tabular}
+\end{flushleft}
+
+\vfill
+
+\textbf{Academic Year 2025 -- 2026}
+
+\end{titlepage}
+
+% =========================================================
+% TABLE OF CONTENTS & LISTS
+% =========================================================
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+\listoftables
+\newpage
+
+% =========================================================
+% MEMBER CONTRIBUTIONS
+% =========================================================
+
+\section*{Member Contributions}
+\begin{itemize}
+    \item \textbf{SEK SOMUNINEATH}: Data Preprocessing, Cleaning, and Feature Handling
+    \item \textbf{SUN SOKUNTHEARY}: Exploratory Data Analysis (EDA) and Visualization
+    \item \textbf{THY CHANTHA}: Modeling and Advanced Analysis (PCA, Clustering, Predictive Models, Visualization)
+\end{itemize}
+
+\newpage
+
+% =========================================================
+% START PAGE NUMBERING FROM HERE
+% =========================================================
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =========================================================
+% MAIN CONTENT
+% =========================================================
+
+
+
+
+
+
+
+\section{Introduction}
+
+\subsection{Background and Motivation}
+
+This study uses the \textbf{Adult Census Income Dataset}, also known as the Census Income Dataset, which is a widely adopted benchmark dataset in the machine learning and data science community. The dataset is publicly available through the UCI Machine Learning Repository and originates from the 1994 United States Census database.
+
+The primary objective of this analysis is a binary classification task: predicting whether an individual’s annual income exceeds \$50,000. During the 1990s, this income threshold represented a meaningful boundary for middle-class earnings in the United States. Consequently, the dataset is frequently used to explore how demographic, educational, and occupational characteristics influence income levels.
+
+\subsection{Objectives}
+
+The main objectives of this project are:
+
+\begin{itemize}
+    \item To understand the structure and quality of the dataset through comprehensive Exploratory Data Analysis (EDA).
+    \item To clean and preprocess the data by addressing missing values, duplicate records, and outliers.
+    \item To identify significant patterns and relationships between demographic variables and income.
+    \item To implement machine learning models to accurately classify income levels.
+\end{itemize}
+
+\section{Data Description}
+
+The dataset contains several demographic, social, and economic attributes, described as follows:
+
+\begin{itemize}
+    \item \textbf{Age (Continuous)}: Represents the age of an individual. Income often increases with age due to accumulated work experience.
+    \item \textbf{Workclass (Categorical)}: Indicates the employment sector, such as private industry, government, or self-employment.
+    \item \textbf{Fnlwgt (Final Weight)}: A survey weight showing how many individuals in the population are represented by a given record. This feature is excluded from modeling but retained for documentation purposes.
+    \item \textbf{Education-num (Ordinal)}: Numerical representation of education level.
+    \item \textbf{Marital-status and Relationship (Categorical)}: Describe family and marital structure, which can influence household income.
+    \item \textbf{Occupation (Categorical)}: Type of job, where professional roles are often associated with higher income.
+    \item \textbf{Race and Sex (Categorical)}: Demographic attributes commonly analyzed for income disparity studies.
+    \item \textbf{Capital-gain and Capital-loss (Numerical)}: Profits or losses from investments.
+    \item \textbf{Hours-per-week (Numerical)}: Weekly working hours.
+    \item \textbf{Native-country (Categorical)}: Country of origin, with most individuals from the United States.
+    \item \textbf{Income (Target Variable)}: Indicates whether annual income is $\le$50K or $>$50K.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Clean/clean-image/original_data.jpg}
+    \caption{Snapshot of the Original Dataset}
+\end{figure}
+
+\section{Data Preprocessing}
+
+To ensure data quality and reliability, a structured preprocessing pipeline was applied. This process addressed missing values, duplicate records, outliers, skewed distributions, and feature redundancy.
+
+\subsection{Handling Missing Values}
+
+An initial inspection indicated that no missing values were recorded using standard null formats. However, further investigation revealed that missing information was encoded using the symbol ``?''. These symbols were converted into null values, allowing proper detection.
+
+After conversion, missing values were primarily found in categorical variables such as \textit{workclass}, \textit{occupation}, and \textit{native-country}. Since these missing entries represented a small proportion of the dataset, mode imputation was applied. Each missing value was replaced with the most frequently occurring category in the respective column.
+
+This approach preserves the original data distribution while minimizing information loss.
+
+\subsection{Duplicate Removal}
+
+The dataset was examined for duplicate records. A total of 24 duplicated rows were identified and removed to prevent redundancy and bias. After this step, all remaining records were unique.
+
+\subsection{Outlier Detection and Treatment}
+
+Outliers were analyzed in the numerical variables \textit{age}, \textit{hours-per-week}, \textit{capital-gain}, and \textit{capital-loss}. The Interquartile Range (IQR) method was used to detect extreme values.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c p{8cm}}
+\toprule
+\textbf{Column} & \textbf{Outliers} & \textbf{Interpretation} \\
+\midrule
+Age & 142 & Extreme ages, but valid observations. \\
+Hours-per-week & 9,002 & Unrealistic working hours; capped to reduce distortion. \\
+Capital-loss & 1,519 & Rare but meaningful financial events. \\
+\bottomrule
+\end{tabular}
+\caption{Outlier Analysis Summary}
+\end{table}
+
+\paragraph{Interquartile Range (IQR) Capping}
+
+The IQR method is defined as:
+
+\[
+IQR = Q_3 - Q_1
+\]
+\[
+\text{Lower Bound} = Q_1 - 1.5 \times IQR
+\]
+\[
+\text{Upper Bound} = Q_3 + 1.5 \times IQR
+\]
+
+Values outside these limits were considered extreme. For \textit{hours-per-week}, values were capped at the lower and upper boundaries.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Clean/clean-image/Outlier Capping.png}
+    \caption{Outlier Capping Visualization}
+\end{figure}
+
+This reduced unrealistic extremes while maintaining the overall data distribution.
+
+\subsection{Logarithmic Transformation}
+
+The variables \textit{capital-gain} and \textit{capital-loss} exhibited strong right skewness with many zero values. A logarithmic transformation was applied:
+
+\[
+x' = \log(1+x)
+\]
+
+This transformation reduced skewness, compressed extreme values, and improved distribution balance.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.72\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Clean/clean-image/cap_gain_and_loss_before.jpg}
+        \caption{Before Transformation}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+
+    \begin{subfigure}[b]{0.72\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Clean/clean-image/cap_gain_and_loss_after.jpg}
+        \caption{After Transformation}
+    \end{subfigure}
+
+    \caption{Distributions Before and After Log Transformation}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Clean/clean-image/boxplot_cap_gain_n_loss.jpg}
+    \caption{Boxplots of Capital Gain and Loss}
+\end{figure}
+
+The results show that the transformation effectively reduced extreme skewness while preserving zero values.
+
+\subsection{Feature Redundancy Removal}
+
+The dataset contained two education-related attributes: \textit{education} and \textit{education-num}. Since \textit{education-num} is a direct numerical representation of education level, the categorical \textit{education} variable was removed to eliminate redundancy and simplify further modeling.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c l c}
+\toprule
+\textbf{Education} & \textbf{Num} & \textbf{Education} & \textbf{Num} \\
+\midrule
+Preschool      & 1  & HS-grad       & 9  \\
+1st-4th        & 2  & Some-college  & 10 \\
+5th-6th        & 3  & Assoc-voc     & 11 \\
+7th-8th        & 4  & Assoc-acdm    & 12 \\
+9th            & 5  & Bachelors     & 13 \\
+10th           & 6  & Masters       & 14 \\
+11th           & 7  & Prof-school   & 15 \\
+12th           & 8  & Doctorate     & 16 \\
+\bottomrule
+\end{tabular}
+\caption{Mapping between Education and Education-Num (Compact Version)}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+
+
+
+
+\newpage
+\newpage
+\section{Exploratory Data Analysis (EDA)}
+After handling the data cleaning part such as missing value, duplication, and check outlier, we now receive a final dataset for exploring in Exploratory data analysis. The main purpose of this EDA is to understand the characteristics of the Adult Census Income dataset, explore relationships between features and the target variable income, and identify patterns or potential issues that can be seen in the dataset before working on model training. So, this section will be details the comprehensive exploratory analysis performed to understand the dataset's structure, distributions, and relationships.
+
+\subsection{Univariate Analysis}
+We began by examining the individual distribution of features to identify shapes, central tendencies, and potential outliers.
+
+\subsubsection{Target Variable: Income}
+As we can see, the dataset is imbalanced because the count plot shows classes imbalance, with class with more than 50k being more numbers rows than class lower than 50k. For bigger than 50k class is around 24698 rows, yet lower than 50k class is around 7839. So, this is an important information for us to understand our dataset better. From this result, we should be considered carefully when evaluating classification models. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{EDA/Distribution of Income Class.png}
+    \caption{Distribution of Income Class}
+\end{figure}
+
+\subsubsection{Numerical Features}
+In this section, We analyzed the distributions of continuous variables. Moreover, there are 5 numerical columns for this dataset that we are going to explore for our study. They are “ age, education-num, hours-per-week, capital-gain-log, capital-loss-log”. 
+
+\subsubsubsection{A. Age Column}
+For the Age variable, the distribution illustrates that the age columns is lightly right-skewed, indicating that most individuals fall within a middle-age range, especially around 30-40 years old, while fewer observations appear at higher ages. This demonstrates that most people in our data is young adult.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{EDA/Histograms of Age.png}
+    \caption{Histograms of Age}
+\end{figure}
+
+\subsubsubsection{B. Education-number Column}
+The education-num variable shows that around 10 year education have the hight value in term of frequency. However, we can also see that the dataset is fluctuate based on some group year. So, it introduce to cluster peaks corresponding to discrete education levels. We can consider that the variable is ordinal rather than continuous, and the grouping reflects common education milestones in the population.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{EDA/Histogram of Education Columns.png}
+    \caption{Histogram of Education Columns}
+\end{figure}
+
+\subsubsubsection{C. Hour per week Column}
+The hour per week variable is heavily concentrated around 40 hours, reflecting the standard full-time workweek. Lower and higher values are valid but less frequent, which results in low density at the tails. The result of the distribution accurately reflects the workforce. Most people in the dataset follow a standard full-time schedule. However, Some work part-time jobs (~20 hours) or overtime workers more than 40 hours.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{EDA/Histogram of Hour per week Columns.png}
+    \caption{Histogram of Hour per week Columns}
+\end{figure}
+
+\subsubsubsection{D. Capital-gain-log and capital-loss-log Column}
+This figure shows that both capital-gain (log) and capital-loss (log) distributions are highly right-skewed, with the majority of observations concentrated at or near zero. This indicates that most individuals report no capital gains or losses. For capital gains, the non-zero values display a wider spread and higher maximum values, with several extreme outliers, suggesting that a smaller group experiences substantial gains.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{EDA/Capital Gain (Log) and Capital Loss (Log).png} % Note: Please check if this filename is correct in your folder, text said capital gain but filename is hour per week
+    \caption{Histogram of Capital-gain-log and capital-loss-log Columns}
+\end{figure}
+
+\subsubsection{Categorical Features}
+We examined the frequency of categories across demographic variables. In this study, there are 7 Categorical columns for this dataset that we are going to explore for our study.
+
+\subsubsubsection{A. Work Class and Marital Status}
+For Workclass columns: the bar charts tell us the dataset is heavily skewed toward specific demographics. In the workclass category, the vast majority of individuals work in the Private sector (24,509), dwarfing all other categories like government or self-employment combined. Regarding marital-status, the distribution is more spread out but remains dominated by two primary groups: those who are Married-civ-spouse (14,970) and those who have Never-married (10,667).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{EDA/Work Class and Marital Status graph.png}
+    \caption{Work Class and Marital Status graph}
+\end{figure}
+
+\subsubsubsection{B. Occupation and Relationship}
+Occupation: In terms of occupation, the largest group is Prof-specialty (5,979), followed closely by Craft-repair (4,094) and Exec-managerial (4,065), while Armed-Forces (9) represents the smallest segment. Relationship: The relationship chart shows a significant majority identified as Husband (13,187), more than double the count of those identified as Own-child (5,064) or Unmarried (3,445). Overall, This dataset mostly people work in private sector and married. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{EDA/Occupation and Relationship graph.png}
+    \caption{Occupation and Relationship graph}
+\end{figure}
+
+% \subsubsection{C. Race and Sex. As we can see, this dataset is mostly people who are white. This distribution is highly imbalanced. The majority of individuals in the dataset are White (27,795). This imbalance suggests that analyses involving race may be dominated by the White category. Similarly, The sex distribution shows a noticeable imbalance as well, with males being much more than women. Such a disparity may influence model outcomes.}
+
+
+\subsection{Bivariate Analysis: Features vs. Income}
+This section explores how different features correlate with the target variable \texttt{Income}.
+
+\subsubsection{Numerical Features vs Income}
+We used boxplots to compare the distribution of numerical features for each income class.
+
+\textbf{(A). Age vs Income, Education vs Income}
+Graph (a) shows a clear correlation between age and income levels. Individuals earning more than 50K tend to be older, with a median age in the mid-40s. Graph (b) shows individuals earning more than 50K have a significantly higher median education level (approx 12 years) compared to those earning lower than 50K (median of 9 years).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{EDA/Age vs Income.png}
+        \caption{Age vs Income}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{EDA/Education vs Income.png}
+        \caption{Education vs Income}
+    \end{subfigure}
+    \caption{Impact of Age and Education on Income}
+\end{figure}
+
+\textbf{(b). Hours-per-Week vs Income}
+This chart shows that individuals earning more than 50K generally work more hours than those earning lower than 50K. The median for high earners is approximately 40–45 hours per week, while the lower-income group is centered more strictly around 40 hours.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{EDA/Hours-per-Week vs Income.png}
+    \caption{Hours-per-Week vs Income}
+\end{figure}
+
+
+\subsubsection{Categorical Features vs Income}
+Stacked bar charts visualize the proportion of high-income earners within each category.
+
+\subsubsubsection{A. Workclass vs Income}
+Basically, this chart shows that while the Private sector has the highest total number of high earners (more than 50K) due to its sheer size, it also contains the largest volume of lower earners (lower than 50K). Proportionally, categories like Self-emp-inc and Federal-gov appear to have a higher ratio of high earners.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{EDA/Workclass vs Income.png}
+    
+\end{figure}
+
+\subsubsubsection{B. Marital status vs Income}
+We can clearly illustrate that marital-status with income shows that married individuals, particularly those in a civil spouse relationship, have a higher proportion of high-income earners (more than 50K), while never-married, divorced, and widowed categories are mostly concentrated in the lower-income group.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{EDA/Marital Status vs Income.png}
+   
+\end{figure}
+
+\subsubsubsection{C. Occupation vs Income}
+Between occupation and income, it reveals an association between job type and income level. Occupations such as Professional-specialty and Executive-managerial display a noticeably higher proportion of individuals earning more than 50K.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{EDA/Occupation vs Income.png}
+    \caption{Occupation vs Income}
+\end{figure}
+
+\subsubsubsection{D. Race, and Sex vs Income}
+In graph (a) we can see that the number of individuals earning lower than 50K is highest among the White racial group due to population size. According to plot (b), males have a noticeably higher count of individuals earning more than 50K compared to females.
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{EDA/Race vs Income.png}
+        \caption{Race vs Income}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{EDA/Sex vs Income.png}
+        \caption{Sex vs Income}
+    \end{subfigure}
+    \caption{Demographic factors vs Income}
+\end{figure}
+
+\subsection{Multivariate Analysis}
+We examined relationships between multiple variables simultaneously.
+
+\subsubsection{Correlation Analysis}
+From this plot, the correlation matrix demonstrates that most feature pairs have low correlation coefficients. We can consider that there are weak linear relationships among the numerical features. Such weak correlations suggest that each numerical variable contributes largely unique information to the dataset, reducing the risk of multicollinearity.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{EDA/Correlation Matrix (Numerical Features).png}
+    \caption{Correlation Matrix (Numerical Features)}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{Machine Learning \& Feature Engineering}
+
+\subsection{Executive Summary of Technical Implementation}
+
+This report details the technical development of the machine learning pipeline designed to predict income levels (\texttt{<=50K} vs \texttt{>50K}) based on the Adult dataset. The development process was structured into two distinct phases: a preliminary feature type comparison (A/B testing) to establish feature set baselines, and a comprehensive final model implementation utilizing advanced feature engineering and ensemble methods.
+
+The final implemented solution integrates domain-specific feature construction (including labor economics proxies), target-based categorical encoding, and a Gradient Boosting Classifier. This architecture achieved a confirmed accuracy of \textbf{87.80\%}, significantly outperforming the initial baseline experiments ($\approx 85\%$).
+
+\subsection{Phase 1: Feature Type Analysis (Baseline Experiments)}
+
+Before developing complex models, an A/B testing framework was established to quantify the predictive power inherent in different feature types. This isolated the contribution of economic/numerical signals versus social/categorical signals.
+
+\subsubsection{Methodology}
+Two separate Random Forest classifiers were trained on disjoint feature sets:
+\begin{enumerate}
+    \item \textbf{Numerical Model}: Trained exclusively on continuous variables (Age, Capital Gain/Loss, Hours).
+    \item \textbf{Categorical Model}: Trained exclusively on nominal variables (Occupation, Workclass, Marital Status).
+\end{enumerate}
+
+\subsubsection{Experimental Results}
+The experiments yielded the following performance metrics:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lll}
+    \toprule
+    \textbf{Feature Set} & \textbf{Accuracy} & \textbf{Evaluation} \\
+    \midrule
+    \textbf{Numerical Only} & 0.8156 & Strong predictor, driven largely by 'Capital Gain'. \\
+    \textbf{Categorical Only} & 0.8130 & Surprisingly competitive, driven by 'Marital Status'. \\
+    \textbf{Combined (Naive)} & 0.8515 & The naive combination served as our initial baseline. \\
+    \bottomrule
+    \end{tabular}
+    \caption{Baseline Feature Comparison Results}
+\end{table}
+
+\subsubsection{Conclusion from Phase 1}
+While combining features yielded a standard improvement (Naive Baseline: $\approx 85\%$), the plateau suggested that raw features alone were insufficient for high-precision classification. Structural limitations in the data representation required advanced feature engineering to resolve.
+
+\subsection{Phase 2: Advanced Feature Engineering Strategies}
+
+To surpass the 85\% plateau, we engineered a new feature space based on domain knowledge and interaction effects.
+
+\subsubsection{Mathematical Feature Construction}
+
+\textbf{A. Experience Proxy (Labor Economics)}\\
+Raw "Age" is a noisy predictor of income because it does not account for years spent in education. We implemented a \textbf{Potential Work Experience} proxy, derived from standard labor economics models (Mincer Earnings Function).
+
+\textit{Formula Derivation:}
+\begin{enumerate}
+    \item \textbf{School Start Age}: Standardized at 6 years old.
+    \item \textbf{Completion Age}: $6 + \text{Years of Education}$.
+    \item \textbf{Work Experience}: $\text{Current Age} - \text{Completion Age}$.
+\end{enumerate}
+
+\[ \text{Experience} = \text{Age} - (\text{Education\_Num} + 6) \]
+
+This engineered feature ($Experience\_Proxy$) provides a direct measure of workforce seniority, which correlates more strongly with income than biological age.
+
+\textbf{B. Interaction Terms}\\
+We constructed interaction terms to capture conditional effects:
+\begin{itemize}
+    \item \textbf{edu\_hours} ($Education \times Hours$): Differentiates between high-hours/low-skill jobs and high-hours/high-skill professional roles.
+    \item \textbf{age\_hours} ($Age \times Hours$): Captures the cumulative compounding effect of hard work over time.
+\end{itemize}
+
+\textbf{C. Polynomial Features}\\
+\textbf{age\_sq} ($Age^2$): Income typically follows a parabolic trajectory (rising in mid-career, flattening or declining pre-retirement). This polynomial term allows linear models to capture that curve.
+
+\subsubsection{Advanced Categorical Encoding}
+
+Standard One-Hot Encoding introduced high dimensionality (sparsity). We replaced this with \textbf{Target Encoding} (Statistics-based mapping).
+
+\textbf{Implementation Logic:}\\
+Instead of a binary vector, each category level (e.g., "Doctor") is mapped to the \textit{posterior probability} of the target class for that category.
+\[ \text{Value}(\text{Category}_i) = P(\text{Target}=1 | \text{Category}_i) \]
+
+This transforms nominal data into continuous "risk scores," significantly boosting signal density for the tree-based algorithms.
+
+\subsection{Phase 3: Independent Unsupervised Analysis}
+
+We utilized Unsupervised Learning techniques to explore the data structure \textbf{independently} from our predictive modeling. This helps in understanding the natural separability of the problem.
+
+\subsubsection{Feature Space Geometry (PCA)}
+We transformed the high-dimensional feature space into 2 principal components to inspect the data's geometry.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{ML/ml-image/pca_geometry_independent.png}
+    \caption{PCA Projection: Geometry of the feature space.}
+\end{figure}
+
+\textbf{A. Data Shape and Density}\\
+The plot shows the projection of all data points onto the first two components. We observe a dense central manifold with a distinct "fan-like" spread, suggesting that while most data points cluster together, there are clear directions of variance that stretch out from the center.
+
+\textbf{B. Information Variance (Scree Plot)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{ML/ml-image/pca_variance_independent.png}
+    \caption{PCA Variance Explained: Components 1 and 2 capture roughly 50\% of the total variance.}
+\end{figure}
+
+\subsubsection{Cluster Identification (K-Means)}
+We applied K-Means clustering ($K=2$) to identify natural groupings purely based on feature similarity (Age, Education, etc.), \textbf{without} knowing the Income labels.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ML/ml-image/kmeans_centroids_independent.png}
+    \caption{K-Means Cluster Centroids: Profiling the latent groups.}
+\end{figure}
+
+\textbf{A. Cluster Definitions}\\
+\begin{itemize}
+    \item \textbf{Cluster 1 (Red)}: Characterized by \textbf{High Education}, \textbf{High Age}, \textbf{High Hours}, and crucially, high \textbf{Encoded Status} scores. This is naturally the "High Potential" group.
+    \item \textbf{Cluster 0 (Blue)}: Represents lower average scores across these domains.
+\end{itemize}
+
+\textbf{B. Cluster Sizes}\\
+The algorithm found that the "High Potential" group (Cluster 1) is significantly smaller than the general population (Cluster 0), which matches the real-world distribution of high-income earners.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{ML/ml-image/kmeans_size_independent.png}
+    \caption{Cluster Size Distribution}
+\end{figure}
+
+\subsection{Phase 4: Predictive Modeling \& Optimization}
+
+\subsubsection{Model Selection Rationale}
+We selected \textbf{Gradient Boosting} as our champion model.
+\begin{itemize}
+    \item \textbf{Why Gradient Boosting?} It sequentially builds shallow trees to correct the errors of previous iterations. This allows it to model the subtle, non-linear decision boundaries seen in the PCA plot more effectively than bagging methods like Random Forest.
+\end{itemize}
+
+\subsubsection{Implementation Details}
+\begin{itemize}
+    \item \textbf{Algorithm}: \texttt{sklearn.ensemble.GradientBoostingClassifier}
+    \item \textbf{Hyperparameters}:
+    \begin{itemize}
+        \item \texttt{n\_estimators=100}: Sufficient for convergence without overfitting.
+        \item \texttt{learning\_rate=0.1}: Standard step size for stable descent.
+        \item \texttt{max\_depth=5}: Slight increase from default (3) to capture interaction complexity.
+    \end{itemize}
+    \item \textbf{State}: \texttt{random\_state=42} for reproducibility.
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption=Final Model Training Code]
+# Gradient Boosting (Final Model)
+gbm = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=5, random_state=42)
+gbm.fit(X_train_scaled, y_train)
+y_pred_gbm = gbm.predict(X_test_scaled)
+\end{lstlisting}
+
+\subsection{Phase 5: Performance Evaluation}
+
+\subsubsection{Metrics Comparison}
+The advanced feature engineering pipeline delivered a measurable improvement over the baseline.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ML/ml-image/model_comparison.png}
+    \caption{Model Comparison Chart}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Naive Baseline}: $\approx 85.15\%$
+    \item \textbf{Linear Baseline (Logistic Reg)}: $85.22\%$
+    \item \textbf{Final Ensemble (Gradient Boosting)}: \textbf{87.80\%}
+\end{itemize}
+
+The \textbf{2.6\% gain} represents a valuable reduction in error rate.
+
+\subsubsection{Confusion Matrix}
+The confusion matrix highlights the model's precision-recall balance.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ML/ml-image/confusion_matrix.png}
+    \caption{Confusion Matrix of the Final Model}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{True Negatives ($\le$50K):} The model demonstrates high reliability in correctly identifying low-income individuals.
+    \item \textbf{False Negatives:} The primary source of error occurs when high-income individuals exhibit characteristics typically associated with low-income profiles (e.g., self-made entrepreneurs with lower formal education).
+\end{itemize}
+
+
+\subsubsection{Feature Importance}
+The Gradient Boosting model allows us to extract the most influential predictors. The plot below has been optimized to show full labels.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{ML/ml-image/feature_importance_fixed.png}
+    \caption{Top 10 Feature Importances}
+\end{figure}
+
+\textbf{Key Findings:}
+\begin{enumerate}
+    \item \textbf{Relationship\_Encoded}: The strongest predictor. This validates the "Social Status" hypothesis.
+    \item \textbf{Capital Gain Log}: A critical discriminator for identifying wealthy outliers.
+    \item \textbf{Education\_Num}: Consistently high impact.
+    \item \textbf{Experience\_Proxy}: Our engineered "Labor Economics" feature ranked in the top 5, validating the effort to construct it.
+\end{enumerate}
+
+\subsection{Sample Prediction Analysis}
+
+To verify the model's practical utility, we examined specific predictions from the test set.
+
+\subsubsection{Sample Predictions Table}
+Below is a random sample of 10 individuals from the test set, showing their key attributes versus the model's prediction.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{rrrrrrcc}
+\toprule
+\textbf{Age} & \textbf{Edu} & \textbf{Cap-Gain} & \textbf{Hours} & \textbf{Occ Risk} & \textbf{Actual} & \textbf{Pred} & \textbf{Prob $>$50K} \\
+\midrule
+21 & 10 & 0.000 & 20 & 0.34 & $\le$50K & $\le$50K & 0.004 \\
+46 & 9 & 0.000 & 40 & 0.13 & $\le$50K & $\le$50K & 0.091 \\
+52 & 14 & 11.248 & 40 & 0.48 & $>$50K & $>$50K & \textbf{0.992} \\
+25 & 13 & 0.000 & 40 & 0.48 & $\le$50K & $\le$50K & 0.125 \\
+53 & 3 & 0.000 & 40 & 0.06 & $\le$50K & $\le$50K & 0.032 \\
+\rowcolor{red!10}
+45 & 10 & 0.000 & 40 & 0.20 & $>$50K & $\le$50K & 0.210 \\
+43 & 13 & 0.000 & 50 & 0.48 & $>$50K & $>$50K & 0.793 \\
+48 & 9 & 0.000 & 40 & 0.17 & $\le$50K & $\le$50K & 0.046 \\
+29 & 10 & 0.000 & 43 & 0.20 & $\le$50K & $\le$50K & 0.057 \\
+42 & 13 & 0.000 & 50 & 0.48 & $>$50K & $>$50K & 0.781 \\
+\bottomrule
+\end{tabular}
+}
+\caption{Sample Prediction Analysis (Row 6 highlights a False Negative)}
+\end{table}
+
+}
+\caption{Sample Prediction Analysis (Row 6 highlights a False Negative)}
+\end{table}
+
+\subsubsection{Case Study Discussion}
+\begin{itemize}
+    \item \textbf{Correct High Confidence (Row 3)}: A 52-year-old with Education 14 (Masters) and high Capital Gain. The model is \textbf{99.2\%} sure they earn $>$50K, and is correct.
+    
+    \item \textbf{False Negative (Row 6)}: A 45-year-old. Despite having some experience, their Occupation Score (0.21) and Education (10) define them as ``Low Income'' to the model features. However, they actually earn $>$50K. This likely represents an individual who has succeeded despite having average credentials, which the model cannot easily capture without more data.
+\end{itemize}
+
+
+\subsection{Technical Conclusion}
+
+The evolution from \texttt{Feature\_Type\_Comparison.ipynb} to \texttt{ML\_Final\_Submission.ipynb} demonstrates the critical role of \textbf{Feature Engineering} in applied machine learning.
+
+\begin{enumerate}
+    \item \textbf{Baseline Validation}: Simple stacking of features yielded a hard ceiling at 85\%.
+    \item \textbf{Engineering Impact}: Introducing Interaction Terms (\texttt{age\_hours}) and Domain Proxies (\texttt{experience\_proxy} - calculated as $Age - Education - 6$) broke this ceiling.
+    \item \textbf{Encoding Strategy}: Shifting from One-Hot to Target Encoding reduced dimensionality while increasing information density.
+\end{enumerate}
+
+The final \textbf{Gradient Boosting} model, achieving \textbf{87.80\% accuracy} and an \textbf{F1-Score of 0.72}, represents the optimal configuration for this dataset given the available attributes. Further improvements would likely require external economic indicators rather than algorithmic tuning.
+
+\section{Conclusion}
+This project successfully analyzed the Adult Census Income dataset. Through EDA, we identified key drivers of income such as Education, Age, and Marital Status. Our preprocessing pipeline effectively handled missing data and skewed distributions.
+
+The advanced Machine Learning phase demonstrated that \textbf{Feature Engineering} (specifically Domain Proxies and Target Encoding) significantly boosts predictive power. Our final Gradient Boosting model provides a robust tool for income classification with nearly 88\% accuracy.
+
+
+\newpage
+
+\section{References}
+
+\begin{enumerate}
+
+\item UCI Machine Learning Repository. Adult Dataset.  
+Available at: \url{https://archive-beta.ics.uci.edu/dataset/2/adult}
+
+\item Data Cleaning Notebook (Google Colab).  
+Available at: \url{https://colab.research.google.com/drive/1dmkDTPj6kzqV7gYN1_2Cjkb57vNQWEvu?usp=sharing}
+
+\item Exploratory Data Analysis Notebook (Google Colab).  
+Available at: \url{https://colab.research.google.com/drive/1r65tuuJSIRVHpty6GZ_DS_d3wDoq4704?usp=sharing}
+
+\item Machine Learning Modeling Notebook (Google Colab).  
+Available at: \url{https://colab.research.google.com/drive/1Z--87Oli1L4v5lJq_MUY8IZ4_X_qLyQa?usp=sharing}
+
+\item Course Material: EDA ITC.  
+Available at: \url{https://hassothea.github.io/EDA_ITC/}
+
+\item TP Material: EDA ITC.  
+Available at: \url{https://github.com/hassothea/EDA_ITC/tree/main/Solutions}
+
+\item Scikit-Learn Documentation.  
+Available at: \url{https://scikit-learn.org/stable/}
+
+
+\end{enumerate}
+
+
+\end{document}

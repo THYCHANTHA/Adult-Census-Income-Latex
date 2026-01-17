@@ -1,0 +1,51 @@
+remove dupilctae 24 row
+Replace '?' with NaN for proper handling.
+handle missing value by mode imputation
+handle outlier in Numeric Features with IQR method
+- Hours-per-week
+Cap at 1st and 99th percentile
+- Capital-gain / Capital-loss
+apply log transformation to reduce skew.
+
+Redundancy Check
+Every education-num maps to text label in education
+so remove education column
+remove house per week (keep the after cap)
+rename hours-per-week-capped to 'hours-per-week'
+remove capital-gain and capital-loss
+keep the log transform version
+
+here for more info
+Final rows: 32,536
+
+- Age
+Range: 17 – 90 (realistic human ages)
+Mean / Median: 38.6 / 37
+Std: 13.6
+✔️ No invalid values, no extreme outliers
+
+- Final Weight (fnlwgt)
+Range: 12,285 – 1,484,705
+Large variance is expected (survey weight)
+✔️ Clean but optional for modeling
+
+- Education Level (education-num)
+Range: 1 – 16
+Median: 10 (Some college / HS-grad)
+✔️ Correct ordinal scale preserved
+
+-Hours per Week (Capped)
+Range: 8 – 80
+Median: 40
+IQR: 40–45
+✔️ Extreme working-hour outliers removed
+
+-Capital Gain (Log-Transformed)
+Median / 75%: 0
+Max: 11.51
+✔️ Skew reduced, signal preserved
+
+-Capital Loss (Log-Transformed)
+Median / 75%: 0
+Max: 8.38
+✔️ Rare but meaningful financial indicator
